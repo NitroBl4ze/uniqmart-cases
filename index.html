@@ -63,6 +63,11 @@
   .cat.on .ci{border-color:var(--gold);background:#fff8e3;transform:translateY(-2px)}
   .cat.on span{color:var(--ink)}
 
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
   /* Products */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .p{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;animation:pop .3s ease both}
@@ -129,6 +134,29 @@
   .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* Thermal receipt (58mm look) */
+  .receipt{width:280px;margin:0 auto;background:#fff;padding:16px 14px 22px;font-family:"Courier New",ui-monospace,monospace;font-size:12px;line-height:1.45;color:#111;
+    box-shadow:0 6px 18px rgba(0,0,0,.12);position:relative;
+    -webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/12px 100% repeat-x;
+            mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 0/12px 100% repeat-x;
+    animation:printout .9s ease-out both}
+  @keyframes printout{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+  .rc{text-align:center}
+  .rbig{font-size:15px;font-weight:700}
+  .rdash{border-top:1px dashed #111;margin:7px 0}
+  .rrow{display:flex;justify-content:space-between;gap:6px}
+  .rrow span:nth-child(2){text-align:right;flex:1}
+  .rrow span:nth-child(3){min-width:52px;text-align:right}
+  .rhead{font-weight:700}
+  .ritem{font-weight:700}
+  .rbar{height:34px;margin:10px 18px 4px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px,#111 7px 10px,#fff 10px 11px)}
+  @media print{
+    body *{visibility:hidden} body{box-shadow:none;padding:0}
+    #receipt,#receipt *{visibility:visible}
+    #receipt{position:fixed;left:0;top:0;width:58mm;box-shadow:none;-webkit-mask:none;mask:none;animation:none;padding:2mm}
+    @page{size:58mm auto;margin:0}
+  }
+
   .success{text-align:center;padding:30px 20px 10px}
   .success .big{font-size:60px}
   .success h3{font-size:22px;margin:10px 0 6px}
@@ -168,6 +196,7 @@
 <section id="shop">
   <div class="sec-h"><h2>Categories</h2></div>
   <div class="cats" id="cats"></div>
+  <div class="chips" id="brands" style="display:none"></div>
 </section>
 
 <section>
@@ -242,6 +271,34 @@ const P = [
   {id:30, c:'cases', n:'Sunset Gradient Case', m:'iPhone 15 Pro Max · Glass back', p:899, e:'🌅', bg:'#ffece4'},
   {id:31, c:'cases', n:'Carbon Fibre Slim Case', m:'iPhone 16 Pro · 0.5mm', p:849, e:'⬛', bg:'#e9ecf2'},
   {id:32, c:'cases', n:'Floral Pressed Case', m:'iPhone 14 · Real dried flowers', p:799, e:'🌸', bg:'#fff0f3'},
+  {id:33, c:'cases', b:'Pixel', n:'Pixel Clear Bumper Case', m:'Pixel 9 Pro · Shockproof corners', p:699, e:'🫧', bg:'#eef6ff', t:'New'},
+  {id:34, c:'cases', b:'Pixel', n:'Pixel Fabric Case', m:'Pixel 9 · Hazel', p:899, e:'🧵', bg:'#eef2e6'},
+  {id:35, c:'cases', b:'Pixel', n:'Pixel Rugged Kickstand', m:'Pixel 8 Pro · Built-in stand', p:999, e:'🛡️', bg:'#e9ecf2'},
+  {id:36, c:'cases', b:'Pixel', n:'Pixel Pastel Silicone', m:'Pixel 8a · Mint', p:599, e:'🍃', bg:'#e6f7ef'},
+  {id:37, c:'cases', b:'Pixel', n:'Pixel Fold Leather Flip', m:'Pixel 9 Pro Fold', p:1499, e:'📖', bg:'#f3ece4'},
+  {id:38, c:'cases', b:'Samsung', n:'Galaxy S24 Ultra Armor', m:'S Pen slot · Drop-tested', p:1199, e:'🛡️', bg:'#e9ecf2', t:'Bestseller'},
+  {id:39, c:'cases', b:'Samsung', n:'Galaxy Clear Glitter Case', m:'Galaxy S24 · Silver sparkle', p:649, e:'✨', bg:'#fff0f3'},
+  {id:40, c:'cases', b:'Samsung', n:'Galaxy Z Flip Pearl Case', m:'Z Flip 6 · With chain strap', p:999, e:'🦪', bg:'#fdf3f7'},
+  {id:41, c:'cases', b:'Samsung', n:'Galaxy Z Fold Hinge Case', m:'Z Fold 6 · Full protection', p:1599, e:'📂', bg:'#e3e9ff'},
+  {id:42, c:'cases', b:'Samsung', n:'Galaxy A55 Silicone Case', m:'Soft touch · Navy', p:449, o:599, e:'💙', bg:'#e3e9ff'},
+  {id:43, c:'cases', b:'Samsung', n:'Galaxy S23 Wallet Flip', m:'3 card slots', p:899, e:'💳', bg:'#f3ece4'},
+  {id:44, c:'cases', b:'OnePlus', n:'OnePlus 12 Sandstone Case', m:'Classic textured grip', p:799, e:'🪨', bg:'#efece6'},
+  {id:45, c:'cases', b:'OnePlus', n:'OnePlus Nord Neon Case', m:'Nord CE 4 · Glow print', p:499, e:'🌈', bg:'#efe4ff'},
+  {id:46, c:'cases', b:'OnePlus', n:'OnePlus 13 Aramid Case', m:'Ultra-slim', p:1099, e:'⬛', bg:'#e9ecf2'},
+  {id:47, c:'cases', b:'Xiaomi', n:'Redmi Note 13 Camo Case', m:'Rugged matte', p:399, e:'🪖', bg:'#eef2e6'},
+  {id:48, c:'cases', b:'Xiaomi', n:'Xiaomi 14 Leather Back', m:'Vegan leather · Tan', p:899, e:'🟫', bg:'#f3ece4'},
+  {id:49, c:'cases', b:'Xiaomi', n:'Redmi 13C Cartoon Case', m:'Soft TPU', p:349, e:'🐼', bg:'#f2f2f7'},
+  {id:50, c:'cases', b:'Vivo', n:'Vivo V30 Floral Case', m:'Glossy print', p:499, e:'🌺', bg:'#fff0f3'},
+  {id:51, c:'cases', b:'Vivo', n:'Vivo X100 Carbon Case', m:'Camera guard', p:749, e:'📸', bg:'#e9ecf2'},
+  {id:52, c:'cases', b:'Oppo', n:'Oppo Reno 12 Marble Case', m:'Green marble', p:549, e:'💚', bg:'#e6f7ef'},
+  {id:53, c:'cases', b:'Oppo', n:'Oppo F27 Clear Case', m:'Anti-yellow', p:399, e:'🫧', bg:'#eef6ff'},
+  {id:54, c:'cases', b:'Realme', n:'Realme 12 Pro Racing Case', m:'Stripe design', p:449, e:'🏁', bg:'#fff3d6'},
+  {id:55, c:'cases', b:'Realme', n:'Realme Narzo Armor Case', m:'Ring holder', p:499, e:'💍', bg:'#e9ecf2'},
+  {id:56, c:'cases', b:'Nothing', n:'Nothing Phone (2) Clear Case', m:'Shows the Glyph lights', p:899, e:'💡', bg:'#f2f2f7', t:'Trending'},
+  {id:57, c:'cases', b:'Nothing', n:'Nothing Phone (2a) Dot Case', m:'Monochrome dot matrix', p:699, e:'⚪', bg:'#f2f2f7'},
+  {id:58, c:'cases', b:'Motorola', n:'Moto Edge 50 Vegan Leather', m:'Peach fuzz', p:799, e:'🍑', bg:'#ffece4'},
+  {id:59, c:'cases', b:'Motorola', n:'Moto G84 Slim Case', m:'Viva magenta', p:399, e:'💗', bg:'#fdf0f6'},
+  {id:60, c:'cases', b:'All', n:'Universal Pouch Case', m:'Fits any phone up to 6.9"', p:299, e:'👝', bg:'#fff3d6'},
   {id:3, c:'tech', n:'Smart Watch, Mesh Strap', m:'Gold · Bluetooth calling', p:2499, o:3999, e:'⌚', bg:'#fff3d6', t:'-37%'},
   {id:4, c:'tech', n:'Wireless Earbuds', m:'30h battery', p:1799, e:'🎧', bg:'#e9f1ff'},
   {id:5, c:'tech', n:'Braided Fast Charge Cable', m:'USB-C · 1.5m', p:399, e:'🔌', bg:'#eaf6ef'},
@@ -261,7 +318,15 @@ const P = [
   {id:19, c:'gifts', n:'Fridge Magnet Set', m:'Indian landmarks', p:349, e:'🕌', bg:'#eaf6ef'},
   {id:20, c:'wear', n:'"Airport Journeys" Tee', m:'Navy · 100% cotton', p:699, e:'👕', bg:'#e3e9ff'},
 ];
-let cat = 'all', cart = {}, favs = new Set();
+let cat = 'all', brand = 'All', cart = {}, favs = new Set();
+const BRANDS = ['All','iPhone','Samsung','Pixel','OnePlus','Xiaomi','Vivo','Oppo','Realme','Nothing','Motorola'];
+const brandOf = p => p.b || (p.m.includes('iPhone') ? 'iPhone' : 'All');
+function renderBrands(){
+  const el = $('brands');
+  el.style.display = cat==='cases' ? 'flex' : 'none';
+  el.innerHTML = BRANDS.map(b => `<button class="chip ${b===brand?'on':''}" onclick="setBrand('${b}')">${b}</button>`).join('');
+}
+function setBrand(b){ brand = b; renderBrands(); render(); }
 const $ = id => document.getElementById(id);
 const inr = n => '₹' + n.toLocaleString('en-IN');
 
@@ -269,12 +334,15 @@ function renderCats(){
   $('cats').innerHTML = CATS.map(c =>
     `<button class="cat ${c.id===cat?'on':''}" onclick="setCat('${c.id}')"><div class="ci">${c.e}</div><span>${c.name}</span></button>`).join('');
 }
-function setCat(id){ cat = id; renderCats(); render(); }
+function setCat(id){ cat = id; brand = 'All'; renderCats(); renderBrands(); render(); }
 
 function render(){
   const q = $('q').value.trim().toLowerCase();
-  const list = P.filter(p => (cat==='all'||p.c===cat) && (!q || (p.n+p.m).toLowerCase().includes(q)));
-  $('gridTitle').textContent = cat==='all' ? (q?'Results':'Popular picks') : CATS.find(c=>c.id===cat).name;
+  const list = P.filter(p => (cat==='all'||p.c===cat)
+    && (cat!=='cases' || brand==='All' || brandOf(p)===brand || brandOf(p)==='All')
+    && (!q || (p.n+p.m+(p.b||'')).toLowerCase().includes(q)));
+  $('gridTitle').textContent = cat==='all' ? (q?'Results':'Popular picks')
+    : cat==='cases' && brand!=='All' ? brand + ' cases' : CATS.find(c=>c.id===cat).name;
   $('count').textContent = list.length + ' items';
   $('grid').innerHTML = list.length ? list.map(p => `
     <div class="p">
@@ -313,20 +381,51 @@ function renderCart(){
     <div class="sheet-f">
       <div class="gatein"><input id="gate" placeholder="Gate no. (optional)"><input id="flight" placeholder="Flight no."></div>
       <div class="tot"><span>Total</span><span>${inr(total)}</span></div>
-      <button class="checkout" ${ids.length?'':'disabled'} onclick="checkout()">Place order · Pay at pickup</button>
+      <button class="checkout" ${ids.length?'':'disabled'} onclick="checkout()">Checkout · Cash bill</button>
     </div>`;
 }
 function openCart(){ renderCart(); $('scrim').classList.add('open'); $('sheet').classList.add('open'); }
 function closeCart(){ $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); }
 function checkout(){
-  const gate = $('gate').value.trim();
+  const gate = $('gate').value.trim(), flight = $('flight').value.trim();
   const code = 'UQ' + Math.floor(1000 + Math.random()*9000);
+  const lines = Object.keys(cart).map(id => ({p:P.find(x=>x.id==id), q:cart[id]}));
+  const sub = lines.reduce((s,l)=>s + l.p.p*l.q, 0);
+  const gst = Math.round(sub - sub/1.18);           // prices are GST-inclusive (18%)
+  const d = new Date();
+  const dt = d.toLocaleDateString('en-IN') + ' ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const rs = n => 'Rs.' + n.toLocaleString('en-IN');
   cart = {}; updBadge();
   $('sheetBody').innerHTML = `
-    <div class="success"><div class="big">🎉</div><h3>Order placed!</h3>
-      <p>${gate ? `We'll bring it to <b>Gate ${gate}</b>.` : 'Pick it up at the Uniqmart counter.'}<br>Show this code to our staff:</p>
-      <div class="code">${code}</div></div>
-    <div class="sheet-f"><button class="checkout" onclick="closeCart()">Continue shopping</button></div>`;
+    <div class="sheet-h"><h3>🧾 Bill preview</h3><button onclick="closeCart()" style="font-size:22px">✕</button></div>
+    <div class="items" style="background:#eceef3;padding:18px 0">
+      <div class="receipt" id="receipt">
+        <div class="rc"><b class="rbig">UNIQMART</b><br>Travel Essentials &amp; Gifts<br>Airport Departures<br>GSTIN: 00XXXXX0000X0XX</div>
+        <div class="rdash"></div>
+        <div class="rrow"><span>Bill: ${code}</span><span>CASH</span></div>
+        <div class="rrow"><span>${dt}</span></div>
+        ${flight||gate ? `<div class="rrow"><span>${flight?'Flight '+flight:''}</span><span>${gate?'Gate '+gate:''}</span></div>` : ''}
+        <div class="rdash"></div>
+        <div class="rrow rhead"><span>Item</span><span>Qty x Rate</span><span>Amt</span></div>
+        ${lines.map(l => `<div class="ritem">${l.p.n}</div>
+          <div class="rrow"><span></span><span>${l.q} x ${l.p.p}</span><span>${(l.q*l.p.p).toLocaleString('en-IN')}</span></div>`).join('')}
+        <div class="rdash"></div>
+        <div class="rrow"><span>Items: ${lines.reduce((s,l)=>s+l.q,0)}</span><span></span></div>
+        <div class="rrow"><span>Taxable value</span><span>${rs(sub-gst)}</span></div>
+        <div class="rrow"><span>CGST 9%</span><span>${rs(Math.floor(gst/2))}</span></div>
+        <div class="rrow"><span>SGST 9%</span><span>${rs(Math.ceil(gst/2))}</span></div>
+        <div class="rdash"></div>
+        <div class="rrow rbig"><span>TOTAL</span><span>${rs(sub)}</span></div>
+        <div class="rdash"></div>
+        <div class="rc">Thank you! Have a safe flight ✈<br>Exchange within 7 days with bill</div>
+        <div class="rbar"></div>
+        <div class="rc">${code}</div>
+      </div>
+    </div>
+    <div class="sheet-f" style="display:flex;gap:10px">
+      <button class="checkout" style="background:var(--gold);color:var(--navy)" onclick="window.print()">🖨️ Print</button>
+      <button class="checkout" onclick="closeCart()">Done</button>
+    </div>`;
 }
 function go(id, el){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on')); el.classList.add('on');
@@ -334,7 +433,7 @@ function go(id, el){
 }
 let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1400); }
 
-renderCats(); render();
+renderCats(); renderBrands(); render();
 </script>
 </body>
 </html>
