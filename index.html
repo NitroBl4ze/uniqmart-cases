@@ -162,6 +162,78 @@
   .success h3{font-size:22px;margin:10px 0 6px}
   .success p{color:var(--muted);font-size:14px;line-height:1.5}
   .code{display:inline-block;margin-top:14px;background:#fff8e3;border:2px dashed var(--gold);padding:10px 18px;border-radius:12px;font-weight:800;letter-spacing:3px;font-size:20px}
+  /* ================= Mobile usability pass ================= */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{max-width:520px;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:hidden}
+  body.lock{overflow:hidden}
+  .top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+  .iconbtn{width:44px;height:44px}
+  .hero{height:min(420px,60svh);min-height:330px}
+  .hero-txt{left:16px;right:16px;bottom:20px}
+  .hero h1{font-size:clamp(23px,7.2vw,30px)}
+  .hero p{font-size:clamp(13px,3.8vw,14px)}
+  .btn{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  .btn:active,.checkout:active,.add:active,.chip:active{transform:scale(.96)}
+  section{padding:20px 16px 0}
+  .search{margin:-24px 16px 0;padding:12px 14px}
+  .search input,.gatein input{font-size:16px}            /* 16px stops iOS zoom-on-focus */
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none}
+  .search .clr{width:32px;height:32px;border-radius:50%;background:var(--bg);display:none;place-items:center;font-size:13px;color:var(--muted)}
+  .search.has .clr{display:grid}
+
+  /* Sticky filter bar: categories + brands stay reachable while scrolling */
+  .filters{position:sticky;top:var(--hh,64px);z-index:15;margin-top:16px;padding:10px 0;background:rgba(245,246,250,.95);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:box-shadow .2s}
+  .filters.stuck{box-shadow:0 6px 14px rgba(15,27,61,.08)}
+  .chips{margin:0;padding:0 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scroll-padding:0 16px}
+  .chips + .chips{margin-top:8px}
+  .chip{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:14px;scroll-snap-align:start;transition:transform .1s}
+  #brands .chip{min-height:34px;font-size:13px;padding:0 12px}
+  #brands .chip.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+
+  /* Bigger tap targets */
+  .p .fav{width:36px;height:36px;font-size:16px}
+  .add{width:42px;height:42px;font-size:22px;border-radius:12px}
+  .p .im{font-size:clamp(42px,13vw,56px)}
+  .qty{gap:6px}
+  .qty button{width:36px;height:36px;font-size:18px}
+  .qty span{min-width:22px}
+
+  /* Bottom sheet */
+  .sheet,.nav{max-width:520px}
+  .sheet{max-height:88dvh}
+  .grab{width:48px;margin:10px auto 6px}
+  .sheet-h button{width:44px;height:44px}
+  .items{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .gatein input{min-width:0;padding:13px 12px}
+  .checkout{min-height:52px;transition:transform .1s}
+  .nav button{flex:1;min-height:52px;justify-content:center}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+
+  /* Small phones (iPhone SE / 320–360px) */
+  @media (max-width:360px){
+    section{padding:18px 12px 0}
+    .search{margin:-24px 12px 0}
+    .chips{padding:0 12px}
+    .logo{font-size:18px}
+    .grid{gap:10px}
+    .p .bd{padding:9px 10px 10px}
+    .p h3{font-size:13px}
+    .price{font-size:14px}
+    .price s{display:block;margin:0}
+    .add{width:38px;height:38px}
+    .why{gap:8px}
+    .gate{padding:14px}
+    .receipt{width:calc(100% - 24px);max-width:270px}
+  }
+  /* Phones in landscape */
+  @media (orientation:landscape) and (max-height:500px){ .hero{height:280px;min-height:0} }
+  /* Large phones / small tablets */
+  @media (min-width:560px){
+    body,.sheet,.nav{max-width:720px}
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .why{grid-template-columns:repeat(4,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -178,13 +250,13 @@
     <h1>Travel essentials & gifts, right at your gate.</h1>
     <p>Phone cases, jewellery, watches, neck pillows, souvenirs and more. Order on your phone, pick up in minutes.</p>
     <div class="cta-row">
-      <a class="btn btn-gold" href="#shop">Shop now</a>
-      <button class="btn btn-ghost" onclick="document.getElementById('visit').scrollIntoView({behavior:'smooth'})">Find store</button>
+      <button class="btn btn-gold" onclick="toShop()">Shop now</button>
+      <button class="btn btn-ghost" onclick="go('visit')">Find store</button>
     </div>
   </div>
 </div>
 
-<div class="search">🔍<input id="q" placeholder="Search cases, pillows, gifts…" oninput="render()"></div>
+<div class="search" id="sbox">🔍<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search cases, brands, gifts…" oninput="onSearch()" onkeydown="if(event.key==='Enter'){this.blur();toShop()}"><button class="clr" onclick="clearSearch()" aria-label="Clear search">✕</button></div>
 
 <section>
   <div class="gate">
@@ -193,11 +265,11 @@
   </div>
 </section>
 
-<section id="shop">
-  <div class="sec-h"><h2>Categories</h2></div>
-  <div class="cats" id="cats"></div>
+<div id="shop"></div>
+<div class="filters" id="filters">
+  <div class="chips" id="cats"></div>
   <div class="chips" id="brands" style="display:none"></div>
-</section>
+</div>
 
 <section>
   <div class="sec-h"><h2 id="gridTitle">Popular picks</h2><span id="count"></span></div>
@@ -217,7 +289,7 @@
 <section id="visit">
   <div class="sec-h"><h2>Visit us</h2></div>
   <div class="visit">
-    <img src="assets/store.jpeg" alt="">
+    <img src="assets/store.jpeg" alt="" loading="lazy" decoding="async">
     <div class="vb">
       <h3>Uniqmart · Departures</h3>
       <ul>
@@ -326,15 +398,23 @@ function renderBrands(){
   el.style.display = cat==='cases' ? 'flex' : 'none';
   el.innerHTML = BRANDS.map(b => `<button class="chip ${b===brand?'on':''}" onclick="setBrand('${b}')">${b}</button>`).join('');
 }
-function setBrand(b){ brand = b; renderBrands(); render(); }
+function setBrand(b){ brand = b; renderBrands(); render(); toShop(true); }
 const $ = id => document.getElementById(id);
 const inr = n => '₹' + n.toLocaleString('en-IN');
 
 function renderCats(){
   $('cats').innerHTML = CATS.map(c =>
-    `<button class="cat ${c.id===cat?'on':''}" onclick="setCat('${c.id}')"><div class="ci">${c.e}</div><span>${c.name}</span></button>`).join('');
+    `<button class="chip ${c.id===cat?'on':''}" onclick="setCat('${c.id}')">${c.e} ${c.name}</button>`).join('');
 }
-function setCat(id){ cat = id; brand = 'All'; renderCats(); renderBrands(); render(); }
+function setCat(id){ cat = id; brand = 'All'; renderCats(); renderBrands(); render(); toShop(true); }
+// Scroll so the product grid starts right under the sticky header + filters
+function toShop(onlyIfPast){
+  const y = $('shop').getBoundingClientRect().top + scrollY - hh();
+  if(!onlyIfPast || scrollY > y) scrollTo({top:y, behavior:'smooth'});
+}
+const hh = () => document.querySelector('.top').offsetHeight;
+function onSearch(){ $('sbox').classList.toggle('has', !!$('q').value); render(); }
+function clearSearch(){ $('q').value=''; onSearch(); $('q').focus(); }
 
 function render(){
   const q = $('q').value.trim().toLowerCase();
@@ -361,6 +441,7 @@ function render(){
 function fav(id, el){ favs.has(id)?favs.delete(id):favs.add(id); el.textContent = favs.has(id)?'❤️':'🤍'; }
 function add(id, el){
   cart[id] = (cart[id]||0) + 1; updBadge();
+  if(navigator.vibrate) navigator.vibrate(12);
   if(el){ el.classList.add('done'); el.textContent='✓'; setTimeout(()=>{el.classList.remove('done'); el.textContent='+'},700); }
   toast('Added: ' + P.find(p=>p.id===id).n);
 }
@@ -384,8 +465,49 @@ function renderCart(){
       <button class="checkout" ${ids.length?'':'disabled'} onclick="checkout()">Checkout · Cash bill</button>
     </div>`;
 }
-function openCart(){ renderCart(); $('scrim').classList.add('open'); $('sheet').classList.add('open'); }
-function closeCart(){ $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); }
+function openCart(){ renderCart(); $('scrim').classList.add('open'); $('sheet').classList.add('open'); document.body.classList.add('lock'); }
+function closeCart(){ $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); document.body.classList.remove('lock'); }
+addEventListener('keydown', e => { if(e.key==='Escape') closeCart(); });
+
+// Swipe the bag down to close it
+(() => {
+  const sh = $('sheet'); let sy = null, dy = 0;
+  sh.addEventListener('touchstart', e => {
+    const it = e.target.closest('.items');
+    if((it && it.scrollTop > 0) || e.target.closest('input,button')) return;
+    sy = e.touches[0].clientY; dy = 0; sh.style.transition = 'none';
+  }, {passive:true});
+  sh.addEventListener('touchmove', e => {
+    if(sy === null) return;
+    dy = Math.max(0, e.touches[0].clientY - sy);
+    sh.style.transform = `translate(-50%,${dy}px)`;
+  }, {passive:true});
+  sh.addEventListener('touchend', () => {
+    if(sy === null) return;
+    sh.style.transition = ''; sh.style.transform = '';
+    if(dy > 90) closeCart();
+    sy = null;
+  });
+})();
+
+// Sticky-bar shadow + bottom-nav highlight follow the scroll position
+(() => {
+  let ticking = false;
+  const navBtns = document.querySelectorAll('.nav button');
+  function update(){
+    const h = hh();
+    document.documentElement.style.setProperty('--hh', h + 'px');
+    $('filters').classList.toggle('stuck', $('filters').getBoundingClientRect().top <= h + 1);
+    const y = scrollY + h + 140;
+    const top = el => el.getBoundingClientRect().top + scrollY;
+    const i = y >= top($('visit')) ? 2 : y >= top($('shop')) ? 1 : 0;
+    navBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+    ticking = false;
+  }
+  addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
+  addEventListener('resize', update);
+  update();
+})();
 function checkout(){
   const gate = $('gate').value.trim(), flight = $('flight').value.trim();
   const code = 'UQ' + Math.floor(1000 + Math.random()*9000);
@@ -428,8 +550,9 @@ function checkout(){
     </div>`;
 }
 function go(id, el){
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on')); el.classList.add('on');
-  id==='home' ? window.scrollTo({top:0,behavior:'smooth'}) : $(id).scrollIntoView({behavior:'smooth'});
+  if(id==='home') return scrollTo({top:0,behavior:'smooth'});
+  if(id==='shop') return toShop();
+  scrollTo({top:$(id).getBoundingClientRect().top + scrollY - hh() - 8, behavior:'smooth'});
 }
 let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1400); }
 
